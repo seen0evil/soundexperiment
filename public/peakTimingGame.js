@@ -10,8 +10,14 @@ function initPeakTimingGame(options = {}){
   const CONDITION_MAP = new Map([
     ['immediate', 'immediate'],
     ['delay', 'delay'],
+    ['silent_immediate', 'silent_immediate'],
+    ['silent-immediate', 'silent_immediate'],
+    ['silent_delay', 'silent_delay'],
+    ['silent-delay', 'silent_delay'],
     ['a', 'immediate'],
     ['b', 'delay'],
+    ['c', 'silent_immediate'],
+    ['d', 'silent_delay'],
   ]);
   const sessionCondition = (typeof opts.condition === 'string')
     ? (CONDITION_MAP.get(opts.condition.toLowerCase()) || null)

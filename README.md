@@ -17,7 +17,8 @@ SQLite database under `data/experiments.sqlite`.
 ## Data model
 
 - **sessions** – Created when a participant opens the page. Tracks the browser
-  metadata, selected condition (`immediate`/`delay`), and last activity time.
+  metadata, selected condition (`immediate`, `delay`, `silent_immediate`, or
+  `silent_delay`), and last activity time.
 - **trials** – One row per attempt. Stores the raw payload emitted by the
   client along with summary fields (`score`, `judgement`, `trial_index`).
 - **experiment_results** – One row per participant for structured experiment
@@ -56,11 +57,20 @@ configuration-driven, structured flow is available at
 practice block followed by a recorded block, and submits a single aggregated
 payload to `POST /api/experiment-results` once all blocks have finished.
 
-Append a `condition` query string to select the audio timing variant without
-creating a separate HTML file:
+Append a `condition` query string to select the audio timing variant:
 
 - `public/experiment.html?condition=a` – Immediate audio feedback (default)
 - `public/experiment.html?condition=b` – Delayed audio feedback
+- `public/experiment.html?condition=c` – No auditory feedback during practice
+  and the first 10 recorded trials, then immediate auditory feedback
+- `public/experiment.html?condition=d` – No auditory feedback during practice
+  and the first 10 recorded trials, then delayed auditory feedback
+
+Dedicated participant entry pages are also available for the silent-then-sound
+variants:
+
+- `public/experiment-c.html` – Condition C (`silent_immediate`)
+- `public/experiment-d.html` – Condition D (`silent_delay`)
 
 You can override the default configuration by defining a `window.EXPERIMENT_CONFIG`
 object before `experimentFlow.js` executes. The object accepts:

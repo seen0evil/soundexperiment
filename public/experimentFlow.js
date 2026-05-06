@@ -1,7 +1,7 @@
 (function(){
   const defaultConfig = {
     experimentId: 'target-slider-study',
-    configVersion: '2.5.0',
+    configVersion: '2.6.0',
     instructions: [
       {
         id: 'start-experiment',
@@ -119,8 +119,14 @@
   const CONDITION_PARAM_MAP = {
     a: 'immediate',
     b: 'delay',
+    c: 'silent_immediate',
+    d: 'silent_delay',
     immediate: 'immediate',
     delay: 'delay',
+    silent_immediate: 'silent_immediate',
+    'silent-immediate': 'silent_immediate',
+    silent_delay: 'silent_delay',
+    'silent-delay': 'silent_delay',
   };
   const state = {
     controller: null,
@@ -832,7 +838,12 @@
 
   function deriveCondition(){
     const params = new URLSearchParams(window.location.search || '');
-    const raw = (params.get('condition') || '').toLowerCase();
+    let raw = (params.get('condition') || '').toLowerCase();
+    if (!raw){
+      const pageName = (window.location.pathname || '').split('/').pop().toLowerCase();
+      if (pageName === 'experiment-c.html') raw = 'c';
+      if (pageName === 'experiment-d.html') raw = 'd';
+    }
     return CONDITION_PARAM_MAP[raw] || 'immediate';
   }
 
@@ -840,14 +851,54 @@
     if (!config || typeof config !== 'object' || !Array.isArray(config.blocks)){
       return config;
     }
-    if (condition !== 'delay'){
-      return config;
-    }
+    const practiceBlock = config.blocks.find((block) => block && block.id === 'practice');
     const targetBlock = config.blocks.find((block) => block && block.id === 'experiment');
-    if (!targetBlock || !targetBlock.parameters){
+
+    if (condition === 'delay'){
+      if (targetBlock && targetBlock.parameters){
+        targetBlock.parameters = { ...targetBlock.parameters, audioMode: 'delay' };
+      }
       return config;
     }
-    targetBlock.parameters = { ...targetBlock.parameters, audioMode: 'delay' };
+
+    if (condition !== 'silent_immediate' && condition !== 'silent_delay'){
+      return config;
+    }
+
+    if (practiceBlock && practiceBlock.parameters){
+      practiceBlock.parameters = {
+        ...practiceBlock.parameters,
+        audioMode: 'off',
+        audioDelayMs: 0,
+      };
+    }
+
+    if (targetBlock && targetBlock.parameters){
+      const soundMode = condition === 'silent_delay' ? 'delay' : 'immediate';
+      const soundDelayMs = 120;
+      targetBlock.parameters = {
+        ...targetBlock.parameters,
+        audioMode: 'off',
+        audioDelayMs: 0,
+      };
+      targetBlock.segments = [
+        {
+          trials: 10,
+          parameters: {
+            audioMode: 'off',
+            audioDelayMs: 0,
+          }
+        },
+        {
+          trials: 20,
+          parameters: {
+            audioMode: soundMode,
+            audioDelayMs: soundDelayMs,
+          }
+        }
+      ];
+    }
+
     return config;
   }
 

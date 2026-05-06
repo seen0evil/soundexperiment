@@ -12,8 +12,14 @@ const DB_PATH = path.join(DATA_DIR, 'experiments.sqlite');
 const CONDITION_MAP = new Map([
   ['immediate', 'immediate'],
   ['delay', 'delay'],
+  ['silent_immediate', 'silent_immediate'],
+  ['silent-delay', 'silent_delay'],
+  ['silent_delay', 'silent_delay'],
+  ['silent-immediate', 'silent_immediate'],
   ['a', 'immediate'],
   ['b', 'delay'],
+  ['c', 'silent_immediate'],
+  ['d', 'silent_delay'],
 ]);
 
 function normalizeCondition(value){
